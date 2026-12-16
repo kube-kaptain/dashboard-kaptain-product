@@ -1,0 +1,17 @@
+apiVersion: kaptain.org/1.39
+kind: kubernetes-product-aggregate
+metadata:
+  description: "The Kaptain dashboard system in a product. Db, schema, api and standalone UI."
+
+spec:
+  layers:
+    - layerset-cluster-use-project:[1.1]
+  global:
+    release:
+      versioning:
+        maxParts: '2'
+  contents:
+    - dashboard-kaptain-db:[18.7.1]
+    - dashboard-kaptain-db-schema:[1.1]
+    - dashboard-kaptain-api:[1.1]
+    - dashboard-kaptain-ui-standalone:[1.1]
