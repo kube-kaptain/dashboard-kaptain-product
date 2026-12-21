@@ -5,23 +5,14 @@ The Kaptain dashboard system in a product. Db, schema, api and standalone UI.
 
 ## What Is in It
 
-| Content                                                                                           | What it brings                         |
-|---------------------------------------------------------------------------------------------------|----------------------------------------|
-| [dashboard-kaptain-db](https://github.com/kube-kaptain/dashboard-kaptain-db)                       | Postgres, as a StatefulSet             |
-| [dashboard-kaptain-db-schema](https://github.com/kube-kaptain/dashboard-kaptain-db-schema)         | The Jobs that apply the schema         |
-| [dashboard-kaptain-api](https://github.com/kube-kaptain/dashboard-kaptain-api)                     | The api                                |
-| [dashboard-kaptain-ui-standalone](https://github.com/kube-kaptain/dashboard-kaptain-ui-standalone) | The site                               |
+| Content                                                                                            | What it brings                              |
+|----------------------------------------------------------------------------------------------------|---------------------------------------------|
+| [dashboard-kaptain-db](https://github.com/kube-kaptain/dashboard-kaptain-db)                       | Postgres, as a StatefulSet                  |
+| [dashboard-kaptain-db-schema](https://github.com/kube-kaptain/dashboard-kaptain-db-schema)         | The Jobs that apply the schema              |
+| [dashboard-kaptain-api](https://github.com/kube-kaptain/dashboard-kaptain-api)                     | The api, and its routes: `/api` and ingest  |
+| [dashboard-kaptain-ui-standalone](https://github.com/kube-kaptain/dashboard-kaptain-ui-standalone) | The site, and its route: `/`                |
 
-And two HTTPRoutes of its own, on one hostname:
-
-| Route                         | Paths             | To                    | Who comes this way |
-|-------------------------------|-------------------|-----------------------|--------------------|
-| `${ProductShortName}`         | `/api`, then `/`  | The api, then the site | Browsers           |
-| `${ProductShortName}-ingest`  | `/api/v1/ingest`  | The api               | Agents             |
-
-Agents have a route of their own so that whatever is asked of browsers on
-the main one, such as a sign-in, is not asked of them. An agent proves which
-environment it is with its token. The longer path wins wherever both match.
+The product has no manifests of its own. It sets one default, below.
 
 The agent is not in this product. It goes in each environment that is to be
 shown: see
@@ -32,20 +23,27 @@ Sign-in is not in it either. For Envoy Gateway and OpenID Connect, deploy
 beside it.
 
 
-## What an Environment Must Give It
+## Secrets
 
-| Token                                      | What it is                                                              |
-|--------------------------------------------|-------------------------------------------------------------------------|
-| `DashboardKaptainProduct/Hostname`         | The dashboard's hostname                                                |
-| `DashboardKaptainProduct/GatewayNamespace` | The namespace of the Gateway the routes attach to                       |
-| `DashboardKaptainApi/Config`               | The api's config, as JSON on one line                                   |
-| `DashboardKaptainApi/AgentTokenDigests`    | One JSON object: each environment's name to the SHA-256 of its token    |
-| `DashboardKaptainDb/SchemaUser`            | The name of the database user that makes schema changes                 |
-| `DashboardKaptainDb/SchemaPassword`        | Its password                                                            |
-| `DashboardKaptainDb/ApiUser`               | The name of the database user the api reads and writes rows as          |
-| `DashboardKaptainDb/ApiPassword`           | Its password                                                            |
+| Token                                       | Description                                                |
+|---------------------------------------------|------------------------------------------------------------|
+| `DashboardKaptainApi/AgentTokenDigests`     | Each environment and the SHA-256 of its agent's token      |
+| `DashboardKaptainDbSchema/DatabaseUser`     | The name of the database user that makes schema changes    |
+| `DashboardKaptainDbSchema/DatabasePassword` | Its password                                               |
+| `DashboardKaptainApi/DatabaseUser`          | The name of the database user the api reads and writes as  |
+| `DashboardKaptainApi/DatabasePassword`      | Its password                                               |
 
-The last five are secrets.
 
-`DashboardKaptainProduct/GatewayName` defaults to
-`vendor-envoy-gateway-proxy`. The contents' own defaults are in their repos.
+## Configuration
+
+| Token                                     | Default                      | Description                                  |
+|-------------------------------------------|------------------------------|----------------------------------------------|
+| `DashboardKaptainCommon/Hostname`         | No default, **required**     | The host name the dashboard is at            |
+| `DashboardKaptainCommon/GatewayNamespace` | No default, **required**     | The namespace of the Gateway to attach to    |
+| `DashboardKaptainCommon/GatewayName`      | `vendor-envoy-gateway-proxy` | That Gateway's name                          |
+| `DashboardKaptainApi/Config`              | No default, **required**     | The api's config, as JSON on one line        |
+| `DashboardKaptainDb/StorageClassName`     | No default, **required**     | The storage class of the database's volume   |
+
+The Gateway's name has a default only here: the api and the standalone UI,
+deployed on their own, require it. Every other setting and its default is in
+the repo of the content it belongs to.
