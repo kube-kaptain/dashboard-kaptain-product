@@ -11,7 +11,7 @@ spec:
       versioning:
         maxParts: '2'
   contents:
-    - dashboard-kaptain-db:[18.7.1,19.0)
-    - dashboard-kaptain-db-schema:[1.1,2.0)
-    - dashboard-kaptain-api:[1.2,2.0)
-    - dashboard-kaptain-ui-standalone:[1.2,2.0)
+    - dashboard-kaptain-db:[18.7.3,19.0)
+    - dashboard-kaptain-db-schema:[1.3,2.0)
+    - dashboard-kaptain-api:[1.3,2.0)
+    - dashboard-kaptain-ui-standalone:[1.3,2.0)
